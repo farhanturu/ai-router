@@ -45,20 +45,26 @@ function getProvider(name) {
 }
 
 async function callGroq(messages, model, apiKey) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
   const res = await fetch(PROVIDERS.groq.url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`
     },
-    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 2048 })
+    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 2048 }),
+    signal: controller.signal
   });
+  clearTimeout(timeout);
   if (!res.ok) throw new Error(`Groq error: ${res.status}`);
   const data = await res.json();
   return data.choices[0].message.content;
 }
 
 async function callOpenRouter(messages, model, apiKey) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
   const res = await fetch(PROVIDERS.openrouter.url, {
     method: 'POST',
     headers: {
@@ -67,31 +73,46 @@ async function callOpenRouter(messages, model, apiKey) {
       'HTTP-Referer': 'https://github.com/ai-router',
       'X-Title': 'ai-router'
     },
-    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 2048 })
+    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 2048 }),
+    signal: controller.signal
   });
+  clearTimeout(timeout);
   if (!res.ok) throw new Error(`OpenRouter error: ${res.status}`);
   const data = await res.json();
   return data.choices[0].message.content;
 }
 
 async function callPollinations(messages) {
-  const lastMsg = messages[messages.length - 1];
   const prompt = messages.map(m => `${m.role}: ${m.content}`).join('\n');
-  const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai&json=true`);
-  const data = await res.json();
-  return data.choices?.[0]?.message?.content || data.response || data;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai&json=true`, {
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content || data.response || JSON.stringify(data);
+  } catch (e) {
+    clearTimeout(timeout);
+    throw e;
+  }
 }
 
 async function callHuggingFace(messages, model, apiKey) {
   const prompt = messages.map(m => `<|${m.role}|>\n${m.content}`).join('\n') + '<|assistant|>\n';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
   const res = await fetch(`${PROVIDERS.huggingface.url}${model}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       ...(apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {})
     },
-    body: JSON.stringify({ inputs: prompt, parameters: { max_new_tokens: 1024, temperature: 0.7 } })
+    body: JSON.stringify({ inputs: prompt, parameters: { max_new_tokens: 1024, temperature: 0.7 } }),
+    signal: controller.signal
   });
+  clearTimeout(timeout);
   if (!res.ok) throw new Error(`HuggingFace error: ${res.status}`);
   const data = await res.json();
   return Array.isArray(data) ? data[0].generated_text : data.generated_text || JSON.stringify(data);
@@ -132,7 +153,10 @@ app.post('/api/generate-image', async (req, res) => {
     const { prompt, model = 'flux', width = 1024, height = 1024 } = req.body;
     if (!prompt) return res.status(400).json({ error: 'prompt required' });
     const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?model=${model}&width=${width}&height=${height}`;
-    const imgRes = await fetch(url);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 60000);
+    const imgRes = await fetch(url, { signal: controller.signal });
+    clearTimeout(timeout);
     if (!imgRes.ok) throw new Error('Image generation failed');
     const buffer = await imgRes.arrayBuffer();
     const base64 = Buffer.from(buffer).toString('base64');
