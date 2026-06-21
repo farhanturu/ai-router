@@ -3,45 +3,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Router — Free AI Hub</title>
-<meta name="description" content="Local AI router with free providers. Chat, generate images, no API key needed.">
+<title>AI Router v2 — Free AI Hub</title>
+<meta name="description" content="12 free AI providers, auto-routing, token tracking. No API key needed.">
 <meta name="theme-color" content="#0a0a0f">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a25;--border:rgba(255,255,255,0.06);--border-hover:rgba(255,255,255,0.12);--text:#e4e4e7;--dim:#71717a;--muted:#52525b;--green:#22c55e;--cyan:#06b6d4;--purple:#a855f7;--amber:#f59e0b;--pink:#ec4899;--blue:#3b82f6;--font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace}
-body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+:root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a25;--border:rgba(255,255,255,0.06);--text:#e4e4e7;--dim:#71717a;--muted:#52525b;--green:#22c55e;--cyan:#06b6d4;--purple:#a855f7;--amber:#f59e0b;--pink:#ec4899;--red:#ef4444;--blue:#3b82f6;--font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
 
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
-.topbar-left{display:flex;align-items:center;gap:12px}
-.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:18px}
-.topbar h1{font-size:16px;font-weight:800}
-.topbar .badge{font-size:10px;padding:3px 8px;background:var(--green);color:#000;border-radius:12px;font-weight:700}
-.topbar-right{display:flex;gap:8px;align-items:center}
+.app{display:flex;min-height:100vh}
+.sidebar{width:280px;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:50}
+.sidebar-header{padding:20px;border-bottom:1px solid var(--border)}
+.sidebar-brand{display:flex;align-items:center;gap:12px}
+.sidebar-brand .icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:20px}
+.sidebar-brand h1{font-size:16px;font-weight:800}
+.sidebar-brand span{font-size:11px;color:var(--dim);display:block}
+.sidebar-nav{flex:1;padding:12px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;margin-bottom:2px}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.nav-item.active{background:rgba(59,130,246,0.1);color:var(--blue)}
+.nav-item .emoji{font-size:18px}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border)}
+.sidebar-footer .version{font-size:10px;color:var(--muted);text-align:center}
+.main{flex:1;margin-left:280px;padding:28px 32px}
 
-.main{display:flex;flex:1;overflow:hidden}
+.page{display:none;animation:fadeIn 0.3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-.sidebar{width:280px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
-.sidebar-header{padding:16px;border-bottom:1px solid var(--border)}
-.sidebar-header h2{font-size:13px;font-weight:700;margin-bottom:8px}
-.provider-list{display:flex;flex-direction:column;gap:6px}
-.provider{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:all 0.15s;border:1px solid transparent}
-.provider:hover{background:rgba(255,255,255,0.03)}
-.provider.active{background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.2)}
-.provider-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.provider-dot.on{background:var(--green)}
+.page-header{margin-bottom:28px}
+.page-header h2{font-size:24px;font-weight:800;margin-bottom:4px}
+.page-header p{font-size:13px;color:var(--dim)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;transition:all 0.2s}
+.stat:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.stat-val{font-size:28px;font-weight:800;line-height:1}
+.stat-label{font-size:11px;color:var(--dim);margin-top:6px;font-weight:600}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.card-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:700}
+.card-body{padding:20px}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+.provider-row{display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;transition:all 0.15s}
+.provider-row:hover{border-color:var(--border-hover)}
+.provider-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.provider-dot.on{background:var(--green);box-shadow:0 0 8px rgba(34,197,94,0.4)}
 .provider-dot.off{background:var(--muted)}
 .provider-info{flex:1;min-width:0}
-.provider-name{font-size:12px;font-weight:600}
-.provider-models{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sidebar-section{padding:16px;border-bottom:1px solid var(--border)}
-.sidebar-section h3{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:10px;font-weight:700}
-.model-select{width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-family:var(--font);outline:none}
-.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border)}
-.sidebar-footer .btn{width:100%}
+.provider-name{font-size:13px;font-weight:700}
+.provider-meta{font-size:11px;color:var(--muted)}
+.provider-stats{text-align:right}
+.provider-stats .num{font-size:14px;font-weight:700;color:var(--cyan)}
+.provider-stats .lbl{font-size:10px;color:var(--muted)}
+.speed-badge{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase}
+.speed-fast{background:rgba(34,197,94,0.1);color:var(--green)}
+.speed-medium{background:rgba(245,158,11,0.1);color:var(--amber)}
+.speed-slow{background:rgba(239,68,68,0.1);color:var(--red)}
 
-.chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.chat-container{display:flex;flex-direction:column;height:calc(100vh - 140px)}
 .messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
 .message{max-width:80%;animation:msgIn 0.3s ease}
 .message.user{align-self:flex-end}
@@ -49,10 +77,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .msg-bubble{padding:14px 18px;border-radius:16px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .message.user .msg-bubble{background:var(--blue);color:#fff;border-bottom-right-radius:4px}
 .message.assistant .msg-bubble{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
-.msg-meta{font-size:10px;color:var(--muted);margin-top:4px;padding:0 4px}
-.message.user .msg-meta{text-align:right}
+.msg-meta{font-size:10px;color:var(--muted);margin-top:4px;padding:0 4px;display:flex;gap:8px}
+.msg-meta .badge{padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700}
+.msg-meta .provider-badge{background:rgba(59,130,246,0.1);color:var(--blue)}
+.msg-meta .token-badge{background:rgba(34,197,94,0.1);color:var(--green)}
+.msg-meta .latency-badge{background:rgba(168,85,247,0.1);color:var(--purple)}
 .msg-code{background:rgba(0,0,0,0.3);border-radius:6px;padding:8px 12px;font-family:var(--mono);font-size:12px;margin:8px 0;overflow-x:auto}
-.msg-image{max-width:400px;border-radius:12px;margin-top:8px}
 @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 .typing{display:flex;gap:4px;padding:8px 0}
@@ -65,281 +95,239 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .input-row{display:flex;gap:8px;align-items:end}
 .input-box{flex:1;padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:14px;font-family:var(--font);outline:none;resize:none;min-height:44px;max-height:120px;line-height:1.5}
 .input-box:focus{border-color:var(--blue)}
-.input-box::placeholder{color:var(--muted)}
 .send-btn{width:44px;height:44px;border-radius:12px;background:var(--blue);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0}
 .send-btn:hover{background:#2563eb}
 .send-btn:disabled{opacity:0.4;cursor:not-allowed}
-.send-btn svg{width:20px;height:20px}
 
-.image-tab{display:none}
-.image-tab.active{display:flex;flex-direction:column;height:100%}
-.image-input{padding:20px;display:flex;flex-direction:column;gap:16px;max-width:600px;margin:0 auto;width:100%}
-.image-result{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
-.image-result img{max-width:100%;max-height:500px;border-radius:12px;border:1px solid var(--border)}
+.image-page{max-width:600px;margin:0 auto}
+.image-result{margin-top:20px;text-align:center}
+.image-result img{max-width:100%;border-radius:14px;border:1px solid var(--border)}
 
-.tabs{display:flex;gap:4px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border)}
-.tab{padding:10px 16px;font-size:13px;font-weight:600;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s}
-.tab:hover{color:var(--text)}
-.tab.active{color:var(--blue);border-color:var(--blue)}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+.form-input,.form-select,.form-textarea{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:var(--font);outline:none}
+.form-input:focus,.form-select:focus{border-color:var(--blue)}
+.form-textarea{min-height:100px;resize:vertical;font-family:var(--mono);font-size:12px;line-height:1.6}
+.form-select{cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;font-family:var(--font);cursor:pointer;transition:all 0.15s;border:none}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#2563eb}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--surface2)}
+.btn-sm{padding:8px 14px;font-size:12px}
+
+.chart-bar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:6px}
+.chart-fill{height:100%;border-radius:4px;transition:width 1s ease}
 
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 20px;background:var(--green);color:#fff;border-radius:10px;font-size:13px;font-weight:600;z-index:200;display:none}
 .toast.show{display:block;animation:msgIn 0.3s ease}
 
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim)}
-.empty-state .icon{font-size:48px;margin-bottom:16px;opacity:0.3}
-.empty-state p{font-size:14px}
-.empty-state .hint{font-size:12px;color:var(--muted);margin-top:8px}
-
-@media(max-width:768px){.sidebar{display:none}.message{max-width:90%}}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0;padding:16px}.stats-grid{grid-template-columns:1fr 1fr}.grid-2,.grid-3{grid-template-columns:1fr}.message{max-width:90%}}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="topbar-left">
-    <div class="logo">🤖</div>
-    <h1>AI Router</h1>
-    <span class="badge">FREE</span>
-  </div>
-  <div class="topbar-right">
-    <span style="font-size:12px;color:var(--dim)" id="statusText">Connecting...</span>
-  </div>
-</div>
-
-<div class="main">
+<div class="app">
   <aside class="sidebar">
     <div class="sidebar-header">
-      <h2>Providers</h2>
-      <div class="provider-list" id="providerList"></div>
-    </div>
-    <div class="sidebar-section">
-      <h3>Model</h3>
-      <select class="model-select" id="modelSelect"></select>
-    </div>
-    <div class="sidebar-section">
-      <h3>Session</h3>
-      <div style="display:flex;gap:6px">
-        <input style="flex:1;padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:var(--mono);outline:none" id="sessionId" value="default" placeholder="Session ID">
-        <button class="btn btn-outline btn-sm" onclick="clearChat()" style="padding:6px 10px;font-size:11px">Clear</button>
+      <div class="sidebar-brand">
+        <div class="icon">⚡</div>
+        <div><h1>AI Router</h1><span>v2.0 · 12 providers</span></div>
       </div>
     </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')"><span class="emoji">📊</span>Dashboard</div>
+      <div class="nav-item" data-page="chat" onclick="showPage('chat')"><span class="emoji">💬</span>Chat</div>
+      <div class="nav-item" data-page="image" onclick="showPage('image')"><span class="emoji">🎨</span>Image Gen</div>
+      <div class="nav-item" data-page="providers" onclick="showPage('providers')"><span class="emoji">🔌</span>Providers</div>
+      <div class="nav-item" data-page="usage" onclick="showPage('usage')"><span class="emoji">📈</span>Usage</div>
+      <div class="nav-item" data-page="docs" onclick="showPage('docs')"><span class="emoji">📖</span>API Docs</div>
+    </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;color:var(--muted);text-align:center;margin-bottom:8px">No API key required for basic use</div>
-      <div style="font-size:10px;color:var(--muted);text-align:center">Set GROQ_API_KEY for more models</div>
+      <div class="version">AI Router v2.0 · 12 free providers</div>
     </div>
   </aside>
 
-  <div class="chat-area">
-    <div class="tabs">
-      <div class="tab active" data-tab="chat" onclick="switchTab('chat')">💬 Chat</div>
-      <div class="tab" data-tab="image" onclick="switchTab('image')">🎨 Image</div>
-    </div>
-
-    <div class="tab-content" id="chatTab">
-      <div class="messages" id="messages">
-        <div class="empty-state">
-          <div class="icon">🤖</div>
-          <p>AI Router — Free AI Hub</p>
-          <div class="hint">Chat with AI or generate images. No API key needed.</div>
-        </div>
-      </div>
-      <div class="input-area">
-        <div class="input-row">
-          <textarea class="input-box" id="userInput" placeholder="Type a message..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
-          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-          </button>
-        </div>
+  <main class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header"><h2>Dashboard</h2><p>Overview of your AI Router</p></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><span class="card-title">Top Providers</span></div><div class="card-body" id="topProviders"></div></div>
+        <div class="card"><div class="card-head"><span class="card-title">Recent Activity</span></div><div class="card-body" id="recentActivity" style="max-height:300px;overflow-y:auto"></div></div>
       </div>
     </div>
 
-    <div class="image-tab" id="imageTab">
-      <div class="image-input">
-        <div style="font-size:18px;font-weight:800">🎨 AI Image Generator</div>
-        <div style="font-size:13px;color:var(--dim)">Generate images with Pollinations.ai — free, no API key</div>
-        <textarea class="input-box" id="imagePrompt" placeholder="Describe the image you want to generate..." rows="3" style="min-height:80px"></textarea>
-        <div style="display:flex;gap:8px">
-          <select class="model-select" id="imageModel" style="flex:1">
-            <option value="flux">Flux (Fast)</option>
-            <option value="flux-pro">Flux Pro (Quality)</option>
-            <option value="turbo">Turbo</option>
-          </select>
-          <button class="btn btn-primary" onclick="generateImage()" id="imgGenBtn">Generate</button>
-        </div>
+    <!-- CHAT -->
+    <div class="page" id="page-chat">
+      <div class="page-header"><h2>Chat</h2><p>Auto-routes to the best free provider</p></div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <select class="form-select" id="chatProvider" style="width:auto;min-width:160px"><option value="auto">Auto-Route</option></select>
+        <select class="form-select" id="chatModel" style="width:auto;min-width:180px"><option value="">Default model</option></select>
+        <input class="form-input" id="chatSession" value="default" placeholder="Session" style="width:120px">
+        <button class="btn btn-outline btn-sm" onclick="clearChat()">Clear</button>
       </div>
-      <div class="image-result" id="imageResult">
-        <div class="empty-state">
-          <div class="icon">🖼️</div>
-          <p>Your image will appear here</p>
-        </div>
+      <div class="chat-container">
+        <div class="messages" id="messages"><div style="text-align:center;color:var(--muted);padding:60px 20px"><div style="font-size:48px;margin-bottom:16px;opacity:0.3">⚡</div><p>AI Router v2 — Chat with 12 free providers</p><p style="font-size:12px;margin-top:8px">Auto-routes to the fastest available provider</p></div></div>
+        <div class="input-area"><div class="input-row"><textarea class="input-box" id="chatInput" placeholder="Type a message..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea><button class="send-btn" id="sendBtn" onclick="sendChat()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div>
       </div>
     </div>
-  </div>
+
+    <!-- IMAGE -->
+    <div class="page" id="page-image">
+      <div class="page-header"><h2>Image Generator</h2><p>Generate images with Pollinations.ai — free, no key</p></div>
+      <div class="image-page">
+        <div class="form-group"><label class="form-label">Prompt</label><textarea class="form-textarea" id="imgPrompt" placeholder="A futuristic city at sunset, cyberpunk style..."></textarea></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">Model</label><select class="form-select" id="imgModel"><option value="flux">Flux</option><option value="flux-pro">Flux Pro</option><option value="turbo">Turbo</option></select></div>
+          <div class="form-group"><label class="form-label">Size</label><select class="form-select" id="imgSize"><option value="1024">1024×1024</option><option value="768">768×768</option><option value="512">512×512</option></select></div>
+        </div>
+        <button class="btn btn-primary" onclick="genImage()" id="imgBtn" style="width:100%">Generate Image</button>
+        <div class="image-result" id="imgResult"></div>
+      </div>
+    </div>
+
+    <!-- PROVIDERS -->
+    <div class="page" id="page-providers">
+      <div class="page-header"><h2>Providers</h2><p>12 free AI providers configured</p></div>
+      <div id="providersList"></div>
+    </div>
+
+    <!-- USAGE -->
+    <div class="page" id="page-usage">
+      <div class="page-header"><h2>Usage Statistics</h2><p>Token usage and request history</p></div>
+      <div class="stats-grid" id="usageStats"></div>
+      <div class="card"><div class="card-head"><span class="card-title">Usage by Provider</span></div><div class="card-body" id="usageByProvider"></div></div>
+      <div class="card"><div class="card-head"><span class="card-title">Recent Requests</span></div><div class="card-body"><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse" id="usageTable"><thead><tr><th style="padding:10px;text-align:left;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)">Time</th><th style="padding:10px;text-align:left;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)">Provider</th><th style="padding:10px;text-align:left;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)">Model</th><th style="padding:10px;text-align:right;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)">Tokens</th><th style="padding:10px;text-align:right;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)">Latency</th></tr></thead><tbody id="usageBody"></tbody></table></div></div></div>
+    </div>
+
+    <!-- DOCS -->
+    <div class="page" id="page-docs">
+      <div class="page-header"><h2>API Documentation</h2><p>Complete API reference</p></div>
+      <div class="card"><div class="card-body" style="font-family:var(--mono);font-size:13px;line-height:1.8">
+        <h3 style="font-family:var(--font);margin-bottom:12px">Base URL</h3>
+        <div style="background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);margin-bottom:20px">http://localhost:3456</div>
+        <h3 style="font-family:var(--font);margin-bottom:12px">POST /api/chat</h3>
+        <div style="background:var(--bg);padding:16px;border-radius:8px;border:1px solid var(--border);margin-bottom:16px">{
+  "messages": [{"role":"user","content":"Hello"}],
+  "provider": "auto",
+  "model": "optional",
+  "task": "coding|reasoning|creative|general",
+  "sessionId": "default"
+}</div>
+        <h3 style="font-family:var(--font);margin-bottom:12px">POST /api/generate-image</h3>
+        <div style="background:var(--bg);padding:16px;border-radius:8px;border:1px solid var(--border);margin-bottom:16px">{
+  "prompt": "a sunset over mountains",
+  "model": "flux",
+  "width": 1024,
+  "height": 1024
+}</div>
+        <h3 style="font-family:var(--font);margin-bottom:12px">GET /api/providers</h3>
+        <p style="color:var(--dim);margin-bottom:16px">Returns list of all configured providers</p>
+        <h3 style="font-family:var(--font);margin-bottom:12px">GET /api/usage</h3>
+        <p style="color:var(--dim);margin-bottom:16px">Returns token usage statistics</p>
+        <h3 style="font-family:var(--font);margin-bottom:12px">GET /api/health</h3>
+        <p style="color:var(--dim)">Returns health status</p>
+      </div></div>
+    </div>
+  </main>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-let currentProvider = 'groq';
-let currentModel = '';
-let providers = [];
+const $=id=>document.getElementById(id);
+const $$=sel=>document.querySelectorAll(sel);
+let providers=[];let usageData={};
 
-async function init() {
-  try {
-    const res = await fetch('/api/providers');
-    providers = await res.json();
-    renderProviders();
-    const groq = providers.find(p => p.id === 'groq');
-    if (groq) { currentProvider = 'groq'; currentModel = groq.models[0]; }
-    updateModelSelect();
-    document.getElementById('statusText').textContent = 'Connected';
-  } catch (e) {
-    document.getElementById('statusText').textContent = 'Offline';
-  }
+function showPage(p){$$('.page').forEach(el=>el.classList.remove('active'));$$('.nav-item').forEach(el=>el.classList.remove('active'));const pg=document.getElementById('page-'+p);const nv=document.querySelector(`[data-page="${p}"]`);if(pg)pg.classList.add('active');if(nv)nv.classList.add('active');if(p==='dashboard')loadDashboard();if(p==='providers')loadProviders();if(p==='usage')loadUsage();if(p==='chat')loadChatProviders()}
+
+async function init(){
+  try{const r=await fetch('/api/providers');providers=await r.json();}catch{}
+  try{const r=await fetch('/api/usage');usageData=await r.json();}catch{}
+  loadDashboard();
 }
 
-function renderProviders() {
-  const el = document.getElementById('providerList');
-  el.innerHTML = providers.map(p => `
-    <div class="provider ${p.id === currentProvider ? 'active' : ''}" onclick="selectProvider('${p.id}')">
-      <div class="provider-dot ${p.configured ? 'on' : 'off'}"></div>
-      <div class="provider-info">
-        <div class="provider-name">${p.name}</div>
-        <div class="provider-models">${p.models.length} models${p.free ? ' · Free' : ''}</div>
-      </div>
-    </div>
-  `).join('');
+function loadDashboard(){
+  const totalReqs=usageData.totalRequests||0;
+  const totalTokens=usageData.totalTokens||0;
+  const activeProviders=providers.filter(p=>p.configured).length;
+  const avgLatency=usageData.history?.length?Math.round(usageData.history.reduce((a,h)=>a+h.latency,0)/usageData.history.length):0;
+  $('statsGrid').innerHTML=`
+    <div class="stat"><div class="stat-top"><div class="stat-icon" style="background:rgba(59,130,246,0.1);color:var(--blue)">💬</div></div><div class="stat-val">${totalReqs}</div><div class="stat-label">Total Requests</div></div>
+    <div class="stat"><div class="stat-top"><div class="stat-icon" style="background:rgba(34,197,94,0.1);color:var(--green)">🔤</div></div><div class="stat-val">${totalTokens>1000?(totalTokens/1000).toFixed(1)+'k':totalTokens}</div><div class="stat-label">Total Tokens</div></div>
+    <div class="stat"><div class="stat-top"><div class="stat-icon" style="background:rgba(168,85,247,0.1);color:var(--purple)">🔌</div></div><div class="stat-val">${activeProviders}</div><div class="stat-label">Active Providers</div></div>
+    <div class="stat"><div class="stat-top"><div class="stat-icon" style="background:rgba(245,158,11,0.1);color:var(--amber)">⚡</div></div><div class="stat-val">${avgLatency}ms</div><div class="stat-label">Avg Latency</div></div>`;
+  const byProv=usageData.byProvider||{};
+  const sorted=Object.entries(byProv).sort((a,b)=>b[1].tokens-a[1].tokens).slice(0,5);
+  const maxTok=sorted[0]?.[1].tokens||1;
+  $('topProviders').innerHTML=sorted.length?sorted.map(([k,v])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:600">${k}</span><span style="color:var(--cyan)">${v.tokens>1000?(v.tokens/1000).toFixed(1)+'k':v.tokens} tokens</span></div><div class="chart-bar"><div class="chart-fill" style="width:${(v.tokens/maxTok)*100}%;background:linear-gradient(90deg,var(--blue),var(--purple))"></div></div></div>`).join(''):'<p style="color:var(--muted);font-size:13px">No usage yet</p>';
+  const hist=(usageData.history||[]).slice(0,8);
+  $('recentActivity').innerHTML=hist.length?hist.map(h=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px"><span style="color:var(--muted);width:60px">${new Date(h.time).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</span><span style="font-weight:600;flex:1">${h.provider}</span><span style="color:var(--cyan)">${h.tokens}t</span><span style="color:var(--purple)">${h.latency}ms</span></div>`).join(''):'<p style="color:var(--muted);font-size:13px">No recent activity</p>';
 }
 
-function selectProvider(id) {
-  currentProvider = id;
-  const p = providers.find(p => p.id === id);
-  if (p) currentModel = p.models[0];
-  renderProviders();
-  updateModelSelect();
+function loadProviders(){$('providersList').innerHTML=providers.map(p=>`<div class="provider-row"><div class="provider-dot ${p.configured?'on':'off'}"></div><div class="provider-info"><div class="provider-name">${p.name}</div><div class="provider-meta">${p.models.length} models · ${p.bestFor.join(', ')}</div></div><span class="speed-badge speed-${p.speed}">${p.speed}</span></div>`).join('')}
+
+function loadUsage(){
+  const t=usageData.totalTokens||0;const r=usageData.totalRequests||0;
+  const avg=r>0?Math.round(t/r):0;
+  $('usageStats').innerHTML=`
+    <div class="stat"><div class="stat-top"><div class="stat-icon" style="background:rgba(34,197,94,0.1);color:var(--green)">📊</div></div><div class="stat-val">${t>1000?(t/1000).toFixed(1)+'k':t}</div><div class="stat-label">Total Tokens</div></div>
+    <div class="stat"><div class="stat-top"><div class="stat-icon" style="background:rgba(59,130,246,0.1);color:var(--blue)">📝</div></div><div class="stat-val">${r}</div><div class="stat-label">Total Requests</div></div>
+    <div class="stat"><div class="stat-top"><div class="stat-icon" style="background:rgba(168,85,247,0.1);color:var(--purple)">🔤</div></div><div class="stat-val">${avg}</div><div class="stat-label">Avg Tokens/Req</div></div>
+    <div class="stat"><div class="stat-top"><div class="stat-icon" style="background:rgba(245,158,11,0.1);color:var(--amber)">⚡</div></div><div class="stat-val">${(usageData.history||[]).length?Math.round((usageData.history||[]).reduce((a,h)=>a+h.latency,0)/(usageData.history||[]).length):0}ms</div><div class="stat-label">Avg Latency</div></div>`;
+  const byProv=usageData.byProvider||{};
+  const maxP=Math.max(...Object.values(byProv).map(v=>v.tokens),1);
+  $('usageByProvider').innerHTML=Object.entries(byProv).sort((a,b)=>b[1].tokens-a[1].tokens).map(([k,v])=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="font-weight:600">${k}</span><span style="color:var(--dim)">${v.requests} reqs · ${v.tokens>1000?(v.tokens/1000).toFixed(1)+'k':v.tokens} tokens</span></div><div class="chart-bar"><div class="chart-fill" style="width:${(v.tokens/maxP)*100}%;background:linear-gradient(90deg,var(--blue),var(--cyan))"></div></div></div>`).join('')||'<p style="color:var(--muted);font-size:13px">No usage data yet</p>';
+  $('usageBody').innerHTML=(usageData.history||[]).slice(0,20).map(h=>`<tr><td style="padding:10px;font-size:12px;border-bottom:1px solid var(--border)">${new Date(h.time).toLocaleString('id-ID')}</td><td style="padding:10px;font-size:12px;border-bottom:1px solid var(--border);font-weight:600">${h.provider}</td><td style="padding:10px;font-size:12px;border-bottom:1px solid var(--border);color:var(--dim)">${h.model}</td><td style="padding:10px;font-size:12px;border-bottom:1px solid var(--border);text-align:right;color:var(--cyan)">${h.tokens}</td><td style="padding:10px;font-size:12px;border-bottom:1px solid var(--border);text-align:right;color:var(--purple)">${h.latency}ms</td></tr>`).join('');
 }
 
-function updateModelSelect() {
-  const p = providers.find(p => p.id === currentProvider);
-  const sel = document.getElementById('modelSelect');
-  if (p) {
-    sel.innerHTML = p.models.map(m => `<option value="${m}">${m}</option>`).join('');
-    sel.value = currentModel;
-    sel.onchange = () => currentModel = sel.value;
-  }
+function loadChatProviders(){
+  const sel=$('chatProvider');
+  sel.innerHTML='<option value="auto">⚡ Auto-Route</option>'+providers.filter(p=>p.configured).map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  sel.onchange=()=>{const p=providers.find(p=>p.id===sel.value);$('chatModel').innerHTML=p?'<option value="">Default</option>'+p.models.map(m=>`<option value="${m}">${m}</option>`).join(''):'<option value="">Default model</option>'};
 }
 
-async function sendMessage() {
-  const input = document.getElementById('userInput');
-  const text = input.value.trim();
-  if (!text) return;
-  input.value = '';
-  input.style.height = 'auto';
-  addMessage('user', text);
-  showTyping();
-  document.getElementById('sendBtn').disabled = true;
-  try {
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        messages: [{ role: 'user', content: text }],
-        provider: currentProvider,
-        model: currentModel,
-        sessionId: document.getElementById('sessionId').value
-      })
-    });
-    const data = await res.json();
-    hideTyping();
-    if (data.reply) {
-      addMessage('assistant', data.reply, `${data.provider} · ${data.model}`);
-    } else {
-      addMessage('assistant', 'Error: ' + (data.error || 'Unknown error'));
-    }
-  } catch (e) {
-    hideTyping();
-    addMessage('assistant', 'Network error: ' + e.message);
-  }
-  document.getElementById('sendBtn').disabled = false;
+async function sendChat(){
+  const input=$('chatInput');const text=input.value.trim();if(!text)return;
+  input.value='';input.style.height='auto';
+  addMsg('user',text);showTyping();$('sendBtn').disabled=true;
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:text}],provider:$('chatProvider').value,model:$('chatModel').value,sessionId:$('chatSession').value})});
+    const d=await r.json();hideTyping();
+    if(d.reply)addMsg('assistant',d.reply,`${d.provider} · ${d.model} · ${d.tokens}t · ${d.latency}ms`);
+    else addMsg('assistant','Error: '+(d.error||'Unknown'));
+  }catch(e){hideTyping();addMsg('assistant','Error: '+e.message)}
+  $('sendBtn').disabled=false;
+  loadUsage();
 }
 
-function addMessage(role, content, meta) {
-  const el = document.getElementById('messages');
-  const empty = el.querySelector('.empty-state');
-  if (empty) empty.remove();
-  const div = document.createElement('div');
-  div.className = `message ${role}`;
-  let html = content.replace(/```(\w*)\n([\s\S]*?)```/g, '<div class="msg-code">$2</div>');
-  div.innerHTML = `<div class="msg-bubble">${html}</div>${meta ? `<div class="msg-meta">${meta}</div>` : ''}`;
-  el.appendChild(div);
-  el.scrollTop = el.scrollHeight;
+function addMsg(role,content,meta){
+  const el=$('messages');const empty=el.querySelector('[style]');if(empty)empty.remove();
+  const div=document.createElement('div');div.className=`message ${role}`;
+  let html=content.replace(/```(\w*)\n([\s\S]*?)```/g,'<div class="msg-code">$2</div>');
+  div.innerHTML=`<div class="msg-bubble">${html}</div>${meta?`<div class="msg-meta"><span class="badge provider-badge">${meta.split(' · ')[0]}</span><span class="badge token-badge">${meta.split(' · ')[2]||''}</span><span class="badge latency-badge">${meta.split(' · ')[3]||''}</span></div>`:''}`;
+  el.appendChild(div);el.scrollTop=el.scrollHeight;
+}
+function showTyping(){const el=$('messages');const div=document.createElement('div');div.className='message assistant';div.id='typing';div.innerHTML='<div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>';el.appendChild(div);el.scrollTop=el.scrollHeight}
+function hideTyping(){$('typing')?.remove()}
+function clearChat(){$('messages').innerHTML='<div style="text-align:center;color:var(--muted);padding:60px 20px"><div style="font-size:48px;margin-bottom:16px;opacity:0.3">⚡</div><p>AI Router v2 — Chat with 12 free providers</p></div>'}
+
+async function genImage(){
+  const prompt=$('imgPrompt').value.trim();if(!prompt)return;
+  $('imgBtn').disabled=true;$('imgBtn').textContent='Generating...';
+  $('imgResult').innerHTML='<div style="text-align:center;padding:40px;color:var(--muted)">Generating image...</div>';
+  try{
+    const r=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,model:$('imgModel').value,width:parseInt($('imgSize').value),height:parseInt($('imgSize').value)})});
+    const d=await r.json();
+    if(d.image)$('imgResult').innerHTML=`<img src="${d.image}" alt="Generated">`;
+    else $('imgResult').innerHTML=`<p style="color:var(--red)">${d.error||'Failed'}</p>`;
+  }catch(e){$('imgResult').innerHTML=`<p style="color:var(--red)">${e.message}</p>`}
+  $('imgBtn').disabled=false;$('imgBtn').textContent='Generate Image';
 }
 
-function showTyping() {
-  const el = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = 'message assistant';
-  div.id = 'typingIndicator';
-  div.innerHTML = '<div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
-  el.appendChild(div);
-  el.scrollTop = el.scrollHeight;
-}
-
-function hideTyping() {
-  document.getElementById('typingIndicator')?.remove();
-}
-
-function clearChat() {
-  document.getElementById('messages').innerHTML = '<div class="empty-state"><div class="icon">🤖</div><p>AI Router — Free AI Hub</p><div class="hint">Chat with AI or generate images. No API key needed.</div></div>';
-}
-
-function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-  document.getElementById('chatTab').style.display = tab === 'chat' ? 'flex' : 'none';
-  document.getElementById('chatTab').style.flexDirection = 'column';
-  document.getElementById('imageTab').classList.toggle('active', tab === 'image');
-}
-
-async function generateImage() {
-  const prompt = document.getElementById('imagePrompt').value.trim();
-  if (!prompt) return;
-  const btn = document.getElementById('imgGenBtn');
-  const result = document.getElementById('imageResult');
-  btn.disabled = true;
-  btn.textContent = 'Generating...';
-  result.innerHTML = '<div class="empty-state"><div class="icon">⏳</div><p>Generating image...</p></div>';
-  try {
-    const res = await fetch('/api/generate-image', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt,
-        model: document.getElementById('imageModel').value
-      })
-    });
-    const data = await res.json();
-    if (data.image) {
-      result.innerHTML = `<img src="${data.image}" alt="Generated image">`;
-    } else {
-      result.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>${data.error || 'Failed'}</p></div>`;
-    }
-  } catch (e) {
-    result.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>${e.message}</p></div>`;
-  }
-  btn.disabled = false;
-  btn.textContent = 'Generate';
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
-}
-
-document.getElementById('userInput').addEventListener('input', function() {
-  this.style.height = 'auto';
-  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-});
+function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 
 init();
 </script>

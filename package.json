@@ -1,7 +1,7 @@
 {
   "name": "ai-router",
-  "version": "1.0.0",
-  "description": "Local AI router — free providers, no API key needed",
+  "version": "2.0.0",
+  "description": "AI Router v2 — 12 free providers, auto-routing, token tracking, beautiful dashboard",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
